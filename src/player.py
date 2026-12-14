@@ -88,7 +88,7 @@ class Player:
     
     def think(self):
         self.decision = self.brain.feed_forward(self.vision)
-        if self.decision > .73:
+        if self.decision > .70:
             self.bird_flap()
 
     def calculate_fitness(self):
