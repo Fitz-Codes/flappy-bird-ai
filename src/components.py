@@ -13,7 +13,7 @@ class Ground:
 
 class Pipe:
     width = 10
-    opening = 80
+    opening = 70
 
     def __init__(self, winWidth):
         self.x = winWidth

@@ -49,6 +49,8 @@ class Species:
 
     #Create next gen children
     def offspring(self):
-        baby = self.players[random.randint(1, len(self.players)) - 1].clone()
+        best_half = self.players[:max(1, (len(self.players) + 1) // 2)]
+        parent = random.choice(best_half)
+        baby = parent.clone()
         baby.brain.mutate()
         return baby

@@ -6,7 +6,7 @@ import pygame
 
 pygame.init()
 clock = pygame.time.Clock()
-population = population.Population(100)
+population = population.Population(500)
 
 def generate_pipes():
     config.pipes.append(components.Pipe(config.winWidth))

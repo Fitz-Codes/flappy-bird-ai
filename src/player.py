@@ -17,6 +17,8 @@ class Player:
         self.decision = None
         self.vision = [0.5, 1, 0.5]
         self.fitness = 0
+        self.centeringAbility = 0.0
+        self.centeringSamples = 0
         self.inputs = 3
         self.brain = brain.Brain(self.inputs)
         self.brain.generate_net()
@@ -63,6 +65,17 @@ class Player:
             if not p.passed:
                 return p
         return None
+    
+    def centering(self, pipe):
+        # Score alignment while the pipe is within 300 pixels of the player.
+        horizontal_distance = pipe.x - self.rect.right
+        if not 0 <= horizontal_distance <= 300:
+            return None
+
+        gap_center = pipe.topHeight + pipe.opening / 2
+        distance = abs(self.rect.centery - gap_center)
+        
+        return max(0.0, 1.0 - distance / (pipe.opening / 2))
 
     #AI functions
     def look(self): #Calculates players vision, followed by drawing a line to represent that distance
@@ -70,6 +83,12 @@ class Player:
         if pipe is None:
             self.vision = [0.5, 1, 0.5]
             return
+        alignment = self.centering(pipe)
+        if alignment is not None:
+            self.centeringAbility += alignment
+            self.centeringSamples += 1
+        #testing centering method
+        print(self.centeringAbility)
 
         # Vertical distance to the bottom of the top pipe.
         self.vision[0] = max(0, self.rect.center[1] - pipe.topRect.bottom) / 500
@@ -88,11 +107,15 @@ class Player:
     
     def think(self):
         self.decision = self.brain.feed_forward(self.vision)
-        if self.decision > .70:
+        if self.decision > .65:
             self.bird_flap()
 
     def calculate_fitness(self):
-        self.fitness = self.lifespan
+        if self.centeringSamples > 0:
+            averageCentering = self.centeringAbility / self.centeringSamples
+        else:
+            averageCentering = 0.0
+        self.fitness = self.lifespan * (1 + 0.2 * averageCentering)
 
     def clone(self):
         clone = Player()
